@@ -1,37 +1,37 @@
-# 微支付系統 (Micropayment System)
+# Micropayment System
 
-這是一個基於 SSL/TLS 加密通訊的客戶端-伺服器微支付系統，支援用戶註冊、登入、帳戶查詢和點對點（P2P）微支付交易功能。
+A client-server micropayment system based on SSL/TLS encrypted communication, supporting user registration, login, account queries, and peer-to-peer (P2P) micropayment transactions.
 
-## 專案簡介
+## Project Overview
 
-本專案實作了一個安全的微支付系統，包含以下主要功能：
-- **用戶註冊**：新用戶可以註冊帳戶並設定初始餘額
-- **用戶登入**：已註冊用戶可以登入系統
-- **帳戶查詢**：查詢當前餘額、線上用戶列表和伺服器公鑰
-- **微支付交易**：支援用戶之間的點對點加密交易
-- **安全通訊**：所有通訊均使用 SSL/TLS 加密保護
+This project implements a secure micropayment system with the following main features:
+- **User Registration**: New users can register accounts and set initial balances
+- **User Login**: Registered users can log in to the system
+- **Account Query**: Query current balance, online user list, and server public key
+- **Micropayment Transactions**: Support peer-to-peer encrypted transactions between users
+- **Secure Communication**: All communication is protected with SSL/TLS encryption
 
-## 系統架構
+## System Architecture
 
-### 伺服器端 (Server)
-- 使用執行緒池（ThreadPool）處理多個客戶端連接
-- 管理用戶資料和交易記錄
-- 提供 SSL/TLS 加密連線
-- 自動生成數位憑證
+### Server
+- Uses a thread pool (ThreadPool) to handle multiple client connections
+- Manages user data and transaction records
+- Provides SSL/TLS encrypted connections
+- Automatically generates digital certificates
 
-### 客戶端 (Client)
-- 與伺服器建立 SSL/TLS 加密連線
-- 使用 fork() 創建子進程監聽其他客戶端的 P2P 連接
-- 支援與其他線上用戶進行點對點交易
+### Client
+- Establishes SSL/TLS encrypted connections with the server
+- Uses fork() to create child processes that listen for P2P connections from other clients
+- Supports peer-to-peer transactions with other online users
 
-## 系統需求
+## System Requirements
 
-### 必要套件
-- **編譯器**：GCC/G++ (支援 C++17)
-- **OpenSSL**：用於 SSL/TLS 加密通訊
-- **pthread**：用於多執行緒支援（Linux/macOS 系統通常已內建）
+### Required Packages
+- **Compiler**: GCC/G++ (C++17 support)
+- **OpenSSL**: For SSL/TLS encrypted communication
+- **pthread**: For multi-threading support (usually built-in on Linux/macOS)
 
-### 安裝 OpenSSL
+### Installing OpenSSL
 
 #### macOS
 ```bash
@@ -49,174 +49,173 @@ sudo apt-get install libssl-dev
 sudo yum install openssl-devel
 ```
 
-## 編譯方式
+## Building
 
-### 使用 Makefile（推薦）
+### Using Makefile (Recommended)
 ```bash
 make
 ```
 
-這會同時編譯 `client` 和 `server` 兩個執行檔。
+This compiles both the `client` and `server` executables.
 
-### 手動編譯
+### Manual Compilation
 
-#### 編譯伺服器
+#### Compile Server
 ```bash
 g++ -Wall -Wextra -std=c++17 -o server server.cpp -lssl -lcrypto -pthread
 ```
 
-#### 編譯客戶端
+#### Compile Client
 ```bash
 g++ -Wall -Wextra -std=c++17 -o client client.cpp -lssl -lcrypto
 ```
 
-## 使用方式
+## Usage
 
-### 1. 啟動伺服器
+### 1. Start the Server
 
 ```bash
 ./server
 ```
 
-伺服器會提示您輸入監聽埠號：
+The server will prompt you to enter the listening port:
 ```
 Please enter server's port: 
 ```
 
-輸入一個有效的埠號（例如：8080），伺服器將開始監聽連接。
+Enter a valid port number (e.g., 8080), and the server will start listening for connections.
 
-### 2. 啟動客戶端
+### 2. Start the Client
 
 ```bash
 ./client
 ```
 
-客戶端會提示您輸入伺服器資訊：
+The client will prompt you to enter server information:
 ```
 Wellcome! Please enter server's port number: 
 Please enter the IP address(or enter 'localhost' instead): 
 ```
 
-輸入伺服器的埠號和 IP 位址（或輸入 `localhost` 使用本機連線）。
+Enter the server's port number and IP address (or type `localhost` for local connections).
 
-### 3. 客戶端功能選單
+### 3. Client Menu Options
 
-#### 註冊新帳戶
-選擇 `1` 或 `register`：
-- 輸入用戶名稱
-- 輸入初始存款金額
+#### Register New Account
+Select `1` or `register`:
+- Enter username
+- Enter initial deposit amount
 
-#### 登入帳戶
-選擇 `2` 或 `login`：
-- 輸入已註冊的用戶名稱
-- 輸入客戶端監聽埠號（1025-65535）
+#### Login
+Select `2` or `login`:
+- Enter registered username
+- Enter client listening port (1025-65535)
 
-登入成功後，系統會顯示：
-- 當前帳戶餘額
-- 伺服器公鑰
-- 線上用戶列表
+After successful login, the system will display:
+- Current account balance
+- Server public key
+- Online user list
 
-#### 登入後的功能
+#### Post-Login Features
 
-1. **查詢帳戶資訊** (`1` 或 `list`)
-   - 顯示當前餘額
-   - 顯示伺服器公鑰
-   - 顯示所有線上用戶列表（包含 IP 和埠號）
+1. **Query Account Info** (`1` or `list`)
+   - Display current balance
+   - Display server public key
+   - Display all online users (including IP and port)
 
-2. **微支付交易** (`3` 或 `trans`)
-   - 選擇交易對象（線上用戶）
-   - 輸入交易金額（1-100000）
-   - 系統會自動處理交易並更新雙方餘額
+2. **Micropayment Transaction** (`3` or `trans`)
+   - Select transaction recipient (from online users)
+   - Enter transaction amount (1-100000)
+   - System automatically processes the transaction and updates both parties' balances
 
-3. **退出系統** (`2` 或 `exit`)
-   - 登出並關閉連線
+3. **Exit System** (`2` or `exit`)
+   - Logout and close connection
 
-## 通訊協定
+## Communication Protocol
 
-### 訊息格式
+### Message Format
 
-#### 註冊
+#### Register
 ```
-REGISTER#<用戶名稱>#<初始餘額>
-```
-
-#### 登入
-```
-<用戶名稱>#<埠號>
+REGISTER#<username>#<initial_balance>
 ```
 
-#### 查詢列表
+#### Login
+```
+<username>#<port>
+```
+
+#### Query List
 ```
 List
 ```
 
-#### 交易
+#### Transaction
 ```
-<付款方>#<金額>#<收款方>&
+<payer>#<amount>#<receiver>&
 ```
 
-#### 退出
+#### Exit
 ```
 Exit
 ```
 
-### 伺服器回應碼
+### Server Response Codes
 
-- `100 OK`：註冊成功
-- `210 FAIL`：註冊失敗（用戶名稱已被使用）
-- `220 AUTH_FAIL`：登入失敗（帳戶未註冊或已登入）
+- `100 OK`: Registration successful
+- `210 FAIL`: Registration failed (username already taken)
+- `220 AUTH_FAIL`: Login failed (account not registered or already logged in)
 
-## 安全特性
+## Security Features
 
-1. **SSL/TLS 加密**：所有通訊均使用 SSL/TLS 加密
-2. **自動憑證生成**：伺服器自動生成自簽名憑證
-3. **憑證驗證**：客戶端和伺服器都會驗證對方的憑證
-4. **執行緒安全**：伺服器使用互斥鎖保護共享資源
+1. **SSL/TLS Encryption**: All communication is encrypted with SSL/TLS
+2. **Automatic Certificate Generation**: Server automatically generates self-signed certificates
+3. **Certificate Verification**: Both client and server verify each other's certificates
+4. **Thread Safety**: Server uses mutex locks to protect shared resources
 
-## 專案結構
+## Project Structure
 
 ```
 b11801004_part3/
-├── client.cpp          # 客戶端程式碼
-├── server.cpp          # 伺服器程式碼
-├── Makefile            # 編譯設定檔
-├── client              # 編譯後的客戶端執行檔
-├── server              # 編譯後的伺服器執行檔
-├── 操作說明.pdf        # 操作說明文件
-└── README.md           # 本文件
+├── client.cpp          # Client source code
+├── server.cpp          # Server source code
+├── Makefile            # Build configuration
+├── client              # Compiled client executable
+├── server              # Compiled server executable
+├── 操作說明.pdf        # User manual (PDF)
+└── README.md           # This file
 ```
 
-## 注意事項
+## Notes
 
-1. **埠號限制**：客戶端監聽埠號必須在 1025-65535 範圍內
-2. **交易限制**：單筆交易金額限制為 1-100000
-3. **餘額檢查**：系統會檢查付款方餘額是否足夠
-4. **重複登入**：同一帳戶不能同時在多個客戶端登入
-5. **本機測試**：預設使用 127.0.0.1 進行本機測試
+1. **Port Range**: Client listening port must be between 1025-65535
+2. **Transaction Limit**: Single transaction amount is limited to 1-100000
+3. **Balance Check**: System verifies that the payer has sufficient balance
+4. **Duplicate Login**: The same account cannot be logged in from multiple clients simultaneously
+5. **Local Testing**: Uses 127.0.0.1 by default for local testing
 
-## 疑難排解
+## Troubleshooting
 
-### 編譯錯誤：找不到 OpenSSL
-確保已安裝 OpenSSL 開發套件，並檢查編譯器是否能找到相關標頭檔和函式庫。
+### Build Error: OpenSSL Not Found
+Ensure OpenSSL development packages are installed and verify the compiler can find the relevant headers and libraries.
 
-### 連接失敗
-- 確認伺服器已啟動
-- 檢查埠號是否正確
-- 確認防火牆設定允許該埠號
+### Connection Failed
+- Confirm the server is running
+- Check that the port number is correct
+- Verify firewall settings allow the port
 
-### SSL 連接錯誤
-- 確認 OpenSSL 版本相容
-- 檢查憑證是否正確生成
+### SSL Connection Error
+- Verify OpenSSL version compatibility
+- Check that certificates are generated correctly
 
-## 授權
+## License
 
-本專案為學術用途專案。
+This project is for academic purposes.
 
-## 作者
+## Author
 
 b11801004
 
-## 版本
+## Version
 
 Part 3
-
